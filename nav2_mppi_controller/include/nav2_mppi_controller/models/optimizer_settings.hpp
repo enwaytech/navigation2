@@ -34,6 +34,7 @@ struct OptimizerSettings
   float model_delay_vx{0.0f};
   float model_delay_vy{0.0f};
   float model_delay_wz{0.0f};
+  float controller_period{0.0f};
   float temperature{0.0f};
   float gamma{0.0f};
   unsigned int batch_size{0u};
@@ -42,6 +43,7 @@ struct OptimizerSettings
   bool shift_control_sequence{false};
   size_t retry_attempt_limit{0};
   bool open_loop{false};
+  unsigned int sgf_order{2u};
 };
 
 }  // namespace mppi::models
