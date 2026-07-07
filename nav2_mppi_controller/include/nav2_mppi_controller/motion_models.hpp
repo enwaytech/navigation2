@@ -63,10 +63,12 @@ public:
     */
   void initialize(
     const models::ControlConstraints & control_constraints, float model_dt,
-    float model_delay_vx, float model_delay_vy, float model_delay_wz)
+    float model_delay_vx, float model_delay_vy, float model_delay_wz,
+    bool clamp_raw_controls = false)
   {
     control_constraints_ = control_constraints;
     model_dt_ = model_dt;
+    clamp_raw_controls_ = clamp_raw_controls;
     model_delay_vx_ = model_delay_vx;
     model_delay_vy_ = model_delay_vy;
     model_delay_wz_ = model_delay_wz;
@@ -124,10 +126,16 @@ public:
       state.vx.col(i) = state.cvx.col(i - 1)
         .cwiseMax(lower_bound_vx)
         .cwiseMin(upper_bound_vx);
+      if (clamp_raw_controls_) {
+        state.cvx.col(i - 1) = state.vx.col(i);
+      }
 
       state.wz.col(i) = state.cwz.col(i - 1)
         .cwiseMax(state.wz.col(i - 1) - max_delta_wz)
         .cwiseMin(state.wz.col(i - 1) + max_delta_wz);
+      if (clamp_raw_controls_) {
+        state.cwz.col(i - 1) = state.wz.col(i);
+      }
 
       if (is_holo) {
         auto lower_bound_vy = (state.vy.col(i - 1) >
@@ -141,6 +149,9 @@ public:
         state.vy.col(i) = state.cvy.col(i - 1)
           .cwiseMax(lower_bound_vy)
           .cwiseMin(upper_bound_vy);
+        if (clamp_raw_controls_) {
+          state.cvy.col(i - 1) = state.vy.col(i);
+        }
       }
     }
     const unsigned int offset_vx = std::floor((model_delay_vx_ / model_dt_) + 0.5);
@@ -223,6 +234,7 @@ protected:
   }
 
   float model_dt_{0.0};
+  bool clamp_raw_controls_{false};
   float model_delay_vx_{0.0};
   float model_delay_vy_{0.0};
   float model_delay_wz_{0.0};
